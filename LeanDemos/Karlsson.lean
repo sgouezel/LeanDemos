@@ -15,7 +15,25 @@ namespace Karlsson
 open Filter Function Metric
 open scoped Topology
 
-variable {α β : Type*} [MetricSpace α] [MetricSpace β]
+variable {X Y : Type*} [MetricSpace X] [MetricSpace Y]
+
+/-- Une semicontraction entre espaces métriques est une application qui n'augmente pas les
+distances. -/
+def semicontraction (f : X → Y) : Prop :=
+  ∀ x y, dist (f x) (f y) ≤ dist x y
+
+/-- La composition de deux semicontractions est une semicontraction. -/
+lemma semicontraction.comp {Z : Type*} [MetricSpace Z] {g : Y → Z} {f : X → Y}
+    (hg : semicontraction g) (hf : semicontraction f) :
+    semicontraction (g ∘ f) :=
+  fun x y ↦ (hg (f x) (f y)).trans (hf x y)
+
+/-- L'itération d'une semicontraction est une semicontraction. -/
+lemma semicontraction.iterate {f : X → X} (h : semicontraction f) (n : ℕ) :
+    semicontraction (f ^[n]) := by
+  induction n with
+  | zero => simp [semicontraction]
+  | succ n ih => simpa using comp ih h
 
 lemma exists_high_score (u : ℕ → ℝ) (hu : Tendsto u atTop atTop) (N : ℕ) :
     ∃ n ≥ N, ∀ m ≤ n, u m ≤ u n := by
@@ -30,27 +48,9 @@ lemma exists_high_score (u : ℕ → ℝ) (hu : Tendsto u atTop atTop) (N : ℕ)
   obtain ⟨n, hn⟩ : ∃ n, M + 1 ≤ u n := (tendsto_atTop.mp hu (M + 1)).exists
   grind
 
-/-- Une semicontraction entre espaces métriques est une application qui n'augmente pas les
-distances. -/
-def semicontraction (f : α → β) : Prop :=
-  ∀ x y, dist (f x) (f y) ≤ dist x y
-
 namespace semicontraction
 
-lemma comp {γ : Type*} [MetricSpace γ] {g : β → γ} {f : α → β}
-    (hg : semicontraction g) (hf : semicontraction f) :
-    semicontraction (g ∘ f) :=
-  fun x y ↦ (hg (f x) (f y)).trans (hf x y)
-
-lemma iterate {f : α → α} (h : semicontraction f) (n : ℕ) :
-    semicontraction (f ^[n]) := by
-  induction n with
-  | zero => simp [semicontraction]
-  | succ n ih => simpa using comp ih h
-
-
-variable {E : Type*} [NormedAddCommGroup E]
-  {f : E → E} (h : semicontraction f)
+variable {E : Type*} [NormedAddCommGroup E] {f : E → E} (h : semicontraction f)
 include h
 
 /-- Une notation pratique pour la distance entre `0` et `f^n 0`. -/
