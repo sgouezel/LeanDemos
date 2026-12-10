@@ -3,8 +3,9 @@ Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
 -/
+module
 
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Une introduction à Lean par le théorème de Riesz
@@ -30,6 +31,7 @@ et donc `1 ≤ ‖d⁻¹ * (x - y) - xᵢ‖` comme on le voulait.
 Pour expliquer cette preuve de 10 lignes à Lean, on va la couper en plusieurs sous-lemmes.
 -/
 
+public section
 namespace Riesz
 
 open Filter Metric
@@ -78,7 +80,7 @@ lemma existe_point_loin_de_fini
   let F := Submodule.span ℝ s
   have : FiniteDimensional ℝ F := Module.finite_def.2
     ((Submodule.fg_top _).2 (Submodule.fg_def.2 ⟨s, hs, rfl⟩))
-  have Fclosed : IsClosed (F : Set E) := Submodule.closed_of_finiteDimensional _
+  have Fclosed : IsClosed (F : Set E) := Submodule.isClosed_of_finiteDimensional _
   have hF : ∃ x, x ∉ F := by
     contrapose! h
     have : (⊤ : Submodule ℝ E) = F := by ext x; simp [h]

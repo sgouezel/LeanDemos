@@ -3,13 +3,15 @@ Copyright (c) 2021 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
 -/
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Existence de vecteurs de translation asymptotique pour les semicontractions, d'après Karlsson
 -/
 
-noncomputable section
+public noncomputable section
 namespace Karlsson
 
 open Filter Function Metric
@@ -40,7 +42,7 @@ lemma exists_high_score (u : ℕ → ℝ) (hu : Tendsto u atTop atTop) (N : ℕ)
   by_contra!
   let M := (Finset.image u (Finset.range (N+1))).max' (by simp)
   have A n : u n ≤ M := by
-    induction n using Nat.strong_induction_on with | h n ih =>
+    induction n using Nat.strong_induction_on with | ind n ih =>
     rcases le_total n N with hnN | hNn
     · apply Finset.le_max'
       grind
